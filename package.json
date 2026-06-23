@@ -1,0 +1,13 @@
+{
+  "name": "pokemon4k",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A dependency-free top-down exploration and creature-catching game for GitHub Pages.",
+  "scripts": {
+    "test": "node --test tests/game-smoke.test.js",
+    "serve": "python3 -m http.server 4173 --bind 127.0.0.1"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

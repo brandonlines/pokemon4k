@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#08130f">
+  <meta name="description" content="Project Kiger: explore a fractured world and catch its lost entities.">
+  <title>Project Kiger | Fracture Wilds</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=3">
+</head>
+<body>
+  <div class="noise" aria-hidden="true"></div>
+
+  <section class="intro-screen" id="intro-screen">
+    <div class="intro-map" aria-hidden="true"><i></i><i></i><i></i><i></i><span></span></div>
+    <div class="intro-copy">
+      <p class="eyebrow">Field archive // Timeline 4K-26</p>
+      <h1>Fracture<br><strong>Wilds</strong></h1>
+      <p class="intro-lede">The lost entities are not our enemies. Find them. Weaken their corrupted signal. Bring them home.</p>
+      <div class="brief-grid">
+        <div><span>Move</span><b>WASD / ARROWS</b></div>
+        <div><span>Interact</span><b>E / SPACE</b></div>
+        <div><span>Field pace</span><b>HOLD SHIFT</b></div>
+      </div>
+      <button class="primary-btn intro-btn" id="begin-btn" type="button"><span id="begin-label">Enter the wilds</span><span aria-hidden="true">↗</span></button>
+    </div>
+  </section>
+
+  <main class="game-shell" id="game-shell" aria-hidden="true">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Project Kiger"><span class="brand-mark"><i></i></span><span><b>PROJECT</b> KIGER</span></a>
+      <div class="zone-readout"><span>Current zone</span><b id="zone-name">Verdant Verge</b></div>
+      <div class="header-actions">
+        <span class="save-status" id="save-status">Autosave ready</span>
+        <button class="icon-btn" id="sound-btn" type="button" aria-label="Toggle sound" aria-pressed="false">SND</button>
+        <button class="icon-btn" id="reset-btn" type="button" aria-label="Reset game">RST</button>
+      </div>
+    </header>
+
+    <section class="mission-strip">
+      <div><p class="eyebrow">Active field directive</p><h2 id="directive-title">Locate the Scrap Hound</h2></div>
+      <div class="mission-stats">
+        <span><b id="caught-value">00</b>/10 caught</span>
+        <span><b id="orb-value">06</b> capture cores</span>
+      </div>
+    </section>
+
+    <div class="game-grid">
+      <aside class="panel field-panel">
+        <div class="panel-heading"><div><p class="eyebrow">Field partner</p><h2>Kiger</h2></div><div class="rank-chips"><span class="level-chip">LV <b id="level-value">01</b></span><span class="form-chip" id="form-chip">FORM 01</span></div></div>
+        <div class="partner-card">
+          <div class="partner-avatar"><i></i><span></span></div>
+          <div><span id="trait-name">Faint Signal</span><p id="trait-copy">Critical strikes deal 1.6x damage.</p></div>
+        </div>
+        <div class="vital-label"><span>Integrity</span><b><span id="hp-value">100</span>/<span id="max-hp-value">100</span></b></div>
+        <div class="meter"><i id="hp-bar"></i></div>
+        <div class="vital-label xp-label"><span>Experience</span><b><span id="xp-value">0</span>/<span id="xp-next-value">100</span></b></div>
+        <div class="meter xp-meter"><i id="xp-bar"></i></div>
+        <div class="field-stats"><div><span>Power</span><b id="power-value">18</b></div><div><span>Capture</span><b id="capture-bonus-value">+0%</b></div><div><span>Cores</span><b id="side-orb-value">6</b></div></div>
+        <div class="milestone-card"><span>Next awakening</span><b id="next-milestone">Form 02 at level 04</b></div>
+        <div class="hint-card" id="field-hint"><span>Field note</span><p>Follow the pulsing target marker. Move close and press E to engage.</p></div>
+        <div class="controls-list">
+          <div><kbd>WASD</kbd><span>Move</span></div><div><kbd>SHIFT</kbd><span>Sprint</span></div><div><kbd>E</kbd><span>Interact</span></div>
+        </div>
+      </aside>
+
+      <section class="world-column">
+        <div class="world-frame" id="world-frame">
+          <canvas id="world-canvas" aria-label="Top-down exploration map"></canvas>
+          <div class="world-vignette" aria-hidden="true"></div>
+          <div class="area-banner" id="area-banner"><span>Entering</span><b>Verdant Verge</b></div>
+          <div class="proximity-prompt" id="proximity-prompt" hidden><kbd>E</kbd><span id="prompt-copy">Engage Scrap Hound</span></div>
+          <div class="toast" id="toast" hidden></div>
+          <div class="level-up-burst" id="level-up-burst" hidden><span>Resonance increased</span><b>Level <i id="level-up-value">02</i></b></div>
+
+          <section class="encounter-card" id="encounter-card" hidden aria-label="Wild entity encounter">
+            <div class="encounter-visual">
+              <div class="battle-sky"></div><div class="battle-ground"></div>
+              <div class="combatant ally"><div class="kiger-sprite"><i></i><span></span></div></div>
+              <div class="combatant foe" id="foe-sprite"><canvas id="foe-portrait" width="220" height="260" aria-hidden="true"></canvas></div>
+              <div class="capture-flare" id="capture-flare"></div>
+            </div>
+            <div class="encounter-ui">
+              <div class="foe-header"><div><p class="eyebrow">Wild signal // <span id="boss-type">Metallic</span> // <span id="boss-level">LV 01</span></p><h2 id="boss-name">Scrap Hound</h2></div><span class="threat-chip" id="threat-chip">LOW</span></div>
+              <div class="vital-label"><span>Signal stability</span><b><span id="boss-hp-value">62</span>/<span id="boss-max-hp-value">62</span></b></div>
+              <div class="meter foe-meter"><i id="boss-hp-bar"></i></div>
+              <p class="battle-message" id="battle-message">A fractured signal blocks the path.</p>
+              <div class="catch-readout"><span>Capture forecast</span><b id="catch-chance">18%</b></div>
+              <div class="action-grid">
+                <button class="action-btn" type="button" data-action="strike"><kbd>1</kbd><span><b>Pulse strike</b><small>Lower signal stability</small></span></button>
+                <button class="action-btn catch-btn" type="button" data-action="catch"><kbd>2</kbd><span><b>Throw core</b><small id="catch-copy">6 cores available</small></span></button>
+                <button class="action-btn" type="button" data-action="guard"><kbd>3</kbd><span><b>Phase guard</b><small>Repair and brace</small></span></button>
+                <button class="action-btn" type="button" data-action="retreat"><kbd>4</kbd><span><b>Retreat</b><small>Return to the field</small></span></button>
+              </div>
+            </div>
+          </section>
+
+          <div class="touch-controls" aria-label="Touch movement controls">
+            <button data-move="up" aria-label="Move up">↑</button><button data-move="left" aria-label="Move left">←</button><button data-move="down" aria-label="Move down">↓</button><button data-move="right" aria-label="Move right">→</button>
+            <button class="touch-action" id="touch-action" aria-label="Interact">E</button>
+          </div>
+        </div>
+        <div class="world-footer"><span><i></i> Field link stable</span><p id="world-status">Explore the ruins. Wild signals are visible in the field.</p><span id="coordinates">X 0180 / Y 0810</span></div>
+      </section>
+
+      <aside class="panel roster-panel">
+        <div class="panel-heading"><div><p class="eyebrow">Resonance archive</p><h2>Caught</h2></div><span id="roster-count">00</span></div>
+        <p class="roster-intro">Caught entities strengthen Kiger and reveal deeper fractures.</p>
+        <ol class="roster" id="roster"></ol>
+        <div class="legend"><span><i class="caught"></i>Caught</span><span><i class="target"></i>Target</span><span><i></i>Unknown</span></div>
+      </aside>
+    </div>
+
+    <footer><span>Atom Zenom field network</span><span>Progress autosaves locally</span><span id="footer-clock">00:00:00</span></footer>
+  </main>
+
+  <div class="modal-backdrop" id="modal-backdrop" hidden>
+    <section class="result-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="result-sigil" aria-hidden="true"><i></i><span></span></div>
+      <p class="eyebrow" id="modal-eyebrow">Signal synchronized</p>
+      <h2 id="modal-title">Scrap Hound caught</h2>
+      <p id="modal-copy">Its fractured memory settles into Kiger's archive.</p>
+      <div class="reward-grid" id="reward-grid"></div>
+      <button class="primary-btn" id="continue-btn" type="button"><span>Return to field</span><span aria-hidden="true">→</span></button>
+    </section>
+  </div>
+
+  <template id="roster-item-template"><li class="roster-item"><span class="roster-node"></span><span class="roster-index"></span><span class="roster-copy"><b></b><small></small></span><em></em></li></template>
+  <script src="game.js?v=3"></script>
+</body>
+</html>
